@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio de Francés - Traductor con Voz</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.82)),
+                        url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #f8fafc;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 680px;
+            padding: 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 16px;
+        }
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #38bdf8;
+        }
+        .header h1 { font-size: 1.35rem; color: #38bdf8; }
+        .header p { font-size: 0.9rem; color: #cbd5e1; margin-top: 4px; }
+        .bandera {
+            display: inline-block;
+            width: 18px;
+            height: 12px;
+            background: linear-gradient(90deg, #002395 33%, #ffffff 33% 66%, #ed2939 66%);
+            border-radius: 2px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        textarea {
+            width: 100%;
+            height: 95px;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        textarea:focus { border-color: #38bdf8; }
+        .btn-primary {
+            width: 100%;
+            margin-top: 12px;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .resultado {
+            margin-top: 22px;
+            background: #0f172a;
+            border-left: 4px solid #38bdf8;
+            border-radius: 10px;
+            padding: 18px;
+            display: none;
+        }
+        .resultado-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
+        .texto-frances { font-size: 1.25rem; font-weight: 500; color: #f8fafc; margin: 10px 0 16px; line-height: 1.5; }
+        .audio-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-audio {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-audio:hover { background: rgba(56, 189, 248, 0.25); }
+        .historial { margin-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px; }
+        .historial h3 { font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; }
+        .item-historial {
+            background: rgba(15, 23, 42, 0.65);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .item-historial span { color: #e2e8f0; }
+        .item-historial small { color: #94a3b8; display: block; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <img class="avatar" src="https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=300&q=80" alt="Profesor de Francés">
+            <div>
+                <h1><span class="bandera"></span>Atelier de Français</h1>
+                <p id="saludo">Cargando presentación...</p>
+            </div>
+        </div>
+
+        <textarea id="inputEspanol" placeholder="Escribe aquí en español (ej: Me gustaría reservar una mesa para dos personas esta noche)..."></textarea>
+        <button id="btnTraducir" class="btn-primary" onclick="traducir()">Traducir y escuchar en francés</button>
+
+        <div id="cajaResultado" class="resultado">
+            <div class="resultado-label">Traducción al francés</div>
+            <div id="textoFrances" class="texto-frances"></div>
+            <div class="audio-controls">
+                <button class="btn-audio" onclick="hablarFrances(1.0)">🔊 Escuchar normal (1.0x)</button>
+                <button class="btn-audio" onclick="hablarFrances(0.7)">🐢 Escuchar despacio (0.7x)</button>
+            </div>
+        </div>
+
+        <div class="historial" id="seccionHistorial" style="display:none;">
+            <h3>Frases practicadas en esta sesión</h3>
+            <div id="listaHistorial"></div>
+        </div>
+    </div>
+
+    <script>
+        let ultimaTraduccion = "";
+        let reproductorActual = null;
+
+        // 1. Cargar saludo inicial desde Spring Boot
+        window.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const res = await fetch("/api/v1/getPresentacionAlUsuario?nombre=Estudiante");
+                document.getElementById("saludo").innerText = await res.text();
+            } catch (e) {
+                document.getElementById("saludo").innerText = "Escribe en español y escucha su pronunciación en francés.";
+            }
+        });
+
+        // Permitir enviar con Ctrl + Enter
+        document.getElementById("inputEspanol").addEventListener("keydown", (e) => {
+            if (e.ctrlKey && e.key === "Enter") traducir();
+        });
+
+        // 2. Traducir frase usando getChisteTematico
+        async function traducir() {
+            const texto = document.getElementById("inputEspanol").value.trim();
+            if (!texto) return;
+
+            const btn = document.getElementById("btnTraducir");
+            btn.disabled = true;
+            btn.innerText = "Traduciendo...";
+
+            try {
+                const url = `/api/v1/getChisteTematico?tema=${encodeURIComponent(texto)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("Error en la respuesta del servidor");
+
+                ultimaTraduccion = await res.text();
+                document.getElementById("textoFrances").innerText = ultimaTraduccion;
+                document.getElementById("cajaResultado").style.display = "block";
+
+                agregarAlHistorial(texto, ultimaTraduccion);
+                hablarFrances(1.0);
+            } catch (err) {
+                alert("Error al traducir: verifica que Spring Boot esté arrancado y GROQ_API_KEY cargada.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Traducir y escuchar en francés";
+            }
+        }
+
+        // 3. Reproducir MP3 generado por el endpoint /api/v1/audio
+        function hablarFrances(velocidad, textoEspecifico = null) {
+            const frase = textoEspecifico || ultimaTraduccion;
+            if (!frase) return;
+
+            if (reproductorActual) {
+                reproductorActual.pause();
+            }
+
+            const audioUrl = `/api/v1/audio?texto=${encodeURIComponent(frase)}`;
+            reproductorActual = new Audio(audioUrl);
+            reproductorActual.playbackRate = velocidad;
+            reproductorActual.play().catch(err => console.error("Error reproduciendo audio:", err));
+        }
+
+        function agregarAlHistorial(es, fr) {
+            document.getElementById("seccionHistorial").style.display = "block";
+            const lista = document.getElementById("listaHistorial");
+            const item = document.createElement("div");
+            item.className = "item-historial";
+            const textoSeguro = fr.replace(/'/g, "\\'");
+            item.innerHTML = `
+                <div>
+                    <span>${fr}</span>
+                    <small>${es}</small>
+                </div>
+                <button class="btn-audio" onclick="hablarFrances(1.0, '${textoSeguro}')">🔊</button>
+            `;
+            lista.prepend(item);
+        }
+    </script>
+</body>
+</html>
